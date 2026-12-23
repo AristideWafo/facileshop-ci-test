@@ -109,3 +109,57 @@ jobs:
           terraform -chdir=envs/dev plan -input=false -out=dev.tfplan
           terraform -chdir=envs/dev apply -input=false dev.tfplan
 
+
+  plan-prod:
+    needs: apply-dev
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_PLAN }}
+          aws-region: eu-north-1
+          mask-aws-account-id: true
+      - name: Plan de prod enregistré
+        run: |
+          terraform -chdir=envs/prod init -input=false -lockfile=readonly
+          terraform -chdir=envs/prod plan -input=false -lock=false -out=prod.tfplan
+      # Dépôt public : un fichier de plan est téléchargeable et peut contenir des valeurs sensibles.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plan-prod
+          path: envs/prod/prod.tfplan
+          retention-days: 1
+          if-no-files-found: error
+
+
+  apply-prod:
+    needs: plan-prod
+    runs-on: ubuntu-24.04
+    environment: prod # un relecteur doit approuver avant que le job démarre
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: plan-prod
+          path: envs/prod
+      - name: Apply simulé
+        run: |
+          terraform -chdir=envs/prod init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=envs/prod show prod.tfplan | sed -E 's/[0-9]{12}/************/g'
+          echo "APPLY SIMULÉ : la vraie commande serait terraform apply prod.tfplan"
