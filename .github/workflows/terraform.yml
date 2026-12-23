@@ -24,7 +24,17 @@ jobs:
         run: terraform fmt -check -recursive -diff
       - name: validate
         run: |
-          for d in bootstrap envs/*; do
+          for d in bootstrap iam envs/*; do
             terraform -chdir="$d" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="$d" validate
           done
+# À coller à la fin de .github/workflows/terraform.yml, sous jobs: (gardez l'indentation). Rien à modifier.
+
+  scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: checkov
+        run: pipx run --spec checkov==3.4.15 checkov -d . --framework terraform github_actions --compact --quiet
