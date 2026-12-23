@@ -9,3 +9,7 @@ Un dossier par environnement dans `envs/`, les modules dans `modules/`, le bucke
 <!-- règles en place -->
 
 <!-- checks : validation, scan, plan -->
+
+## Production
+
+prod : approbation obligatoire avant le job apply-prod (apply simulé). main protégée.
