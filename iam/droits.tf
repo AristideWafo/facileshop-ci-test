@@ -17,7 +17,10 @@ data "aws_iam_policy_document" "lecture" {
 
   # Réglages des buckets de dev ; aucun accès aux objets qu'ils contiennent.
   statement {
-    actions   = ["s3:Get*", "s3:List*"]
+    actions = [
+      "s3:GetAccelerateConfiguration", "s3:GetBucket*", "s3:GetEncryptionConfiguration",
+      "s3:GetLifecycleConfiguration", "s3:GetReplicationConfiguration", "s3:ListBucket", "s3:ListTagsForResource",
+    ]
     resources = ["arn:aws:s3:::facileshop-dev-*"]
   }
 }
@@ -41,10 +44,7 @@ data "aws_iam_policy_document" "ecriture" {
 
   statement {
     actions = [
-      "ec2:AssociateRouteTable", "ec2:AttachInternetGateway", "ec2:AuthorizeSecurityGroupEgress",
-      "ec2:AuthorizeSecurityGroupIngress", "ec2:CreateInternetGateway", "ec2:CreateRoute", "ec2:CreateRouteTable",
-      "ec2:CreateSecurityGroup", "ec2:CreateSubnet", "ec2:CreateVpc", "ec2:ModifySubnetAttribute",
-      "ec2:ModifyVpcAttribute", "ec2:RunInstances",
+      "ec2:CreateInternetGateway", "ec2:CreateRouteTable", "ec2:CreateSecurityGroup", "ec2:CreateSubnet", "ec2:CreateVpc",
     ]
     resources = ["*"]
 
@@ -52,6 +52,24 @@ data "aws_iam_policy_document" "ecriture" {
       test     = "StringEquals"
       variable = "aws:RequestedRegion"
       values   = ["eu-north-1"]
+    }
+  }
+
+  # Lancer un serveur : dans la région, et seulement de la taille du lab.
+  statement {
+    actions   = ["ec2:RunInstances"]
+    resources = ["*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = ["eu-north-1"]
+    }
+
+    condition {
+      test     = "StringEqualsIfExists"
+      variable = "ec2:InstanceType"
+      values   = ["t3.micro"]
     }
   }
 
@@ -72,6 +90,8 @@ data "aws_iam_policy_document" "ecriture" {
   # ... et modifier ou détruire : seulement ce qui porte le tag Projet = FacileShop.
   statement {
     actions = [
+      "ec2:AssociateRouteTable", "ec2:AttachInternetGateway", "ec2:AuthorizeSecurityGroupEgress",
+      "ec2:AuthorizeSecurityGroupIngress", "ec2:CreateRoute", "ec2:ModifySubnetAttribute", "ec2:ModifyVpcAttribute",
       "ec2:CreateTags", "ec2:DeleteInternetGateway", "ec2:DeleteRoute", "ec2:DeleteRouteTable",
       "ec2:DeleteSecurityGroup", "ec2:DeleteSubnet", "ec2:DeleteTags", "ec2:DeleteVpc", "ec2:DetachInternetGateway",
       "ec2:DisassociateRouteTable", "ec2:ModifyInstanceAttribute", "ec2:ModifyInstanceMetadataOptions",
