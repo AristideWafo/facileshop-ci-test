@@ -1,0 +1,5 @@
+# Copiez en terraform.tfvars (ignoré par Git), puis remplacez les valeurs.
+prefixe_sub  = "repo:VOTRE-LOGIN@0/facileshop-infra@0"
+bucket_state = "facileshop-tfstate-jt41657"
+# aws iam list-open-id-connect-providers : token.actions.githubusercontent.com apparaît ? alors true
+fournisseur_existant = false

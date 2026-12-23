@@ -1,0 +1,21 @@
+# Alertes acceptées : une ligne par alerte, toujours avec sa raison.
+skip-check:
+  - CKV_AWS_260 # port 80 ouvert à tous : c'est un site web public
+  - CKV_AWS_382 # sortie ouverte : le serveur télécharge nginx au démarrage
+  - CKV_AWS_88 # IP publique voulue : pas de load balancer (coût) dans ce lab
+  - CKV_AWS_23 # descriptions : changer celle du security group le remplace
+  - CKV_AWS_126 # monitoring détaillé : payant, inutile pour un lab
+  - CKV_AWS_135 # EBS optimized : déjà actif par défaut sur t3.micro
+  - CKV_AWS_394 # zones de disponibilité : seules a et b sont utilisées
+  - CKV2_AWS_11 # flow logs : payants, pas de données réelles
+  - CKV2_AWS_12 # default security group : aucune ressource ne l'utilise
+  - CKV2_AWS_41 # pas de rôle IAM : le serveur n'appelle aucune API AWS
+  - CKV2_AWS_6 # block public access : activé par défaut sur les nouveaux buckets
+  - CKV_AWS_18 # access logs S3 : un second bucket pour un lab vide
+  - CKV_AWS_21 # versioning du bucket d'images : pas de données à protéger ici
+  - CKV_AWS_144 # réplication entre régions : hors besoin et payante
+  - CKV_AWS_145 # clé KMS : le chiffrement S3 par défaut suffit, KMS est payant
+  - CKV2_AWS_61 # lifecycle : rien à expirer
+  - CKV2_AWS_62 # notifications : aucun consommateur
+  - CKV_AWS_111 # iam/ : la création EC2 exige Resource "*", limitée par région et tags
+  - CKV_AWS_356 # iam/ : même raison ; les Describe* n'acceptent pas d'ARN

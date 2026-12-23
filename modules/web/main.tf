@@ -70,6 +70,16 @@ resource "aws_instance" "serveur" {
 
   user_data_replace_on_change = true
 
+  # IMDSv2 obligatoire : un script du serveur ne peut pas voler ses identifiants par une simple requête.
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  # Disque chiffré (gratuit).
+  root_block_device {
+    encrypted = true
+  }
+
   # Une nouvelle AMI publiée ne doit pas remplacer le serveur en place.
   lifecycle {
     ignore_changes = [ami]

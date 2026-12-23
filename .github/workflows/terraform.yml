@@ -24,7 +24,57 @@ jobs:
         run: terraform fmt -check -recursive -diff
       - name: validate
         run: |
-          for d in bootstrap envs/*; do
+          for d in bootstrap iam envs/*; do
             terraform -chdir="$d" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="$d" validate
           done
+# À coller à la fin de .github/workflows/terraform.yml, sous jobs: (gardez l'indentation). Rien à modifier.
+
+  scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: checkov
+        run: pipx run --spec checkov==3.4.15 checkov -d . --framework terraform github_actions --compact --quiet
+
+  plan:
+    # Jamais de job avec accès AWS pour le code d'un fork.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: [validation, scan]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write # jeton OIDC
+      pull-requests: write # commentaire avec le plan
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_PLAN }}
+          aws-region: eu-north-1
+          mask-aws-account-id: true
+      - name: Plan de dev
+        run: |
+          terraform -chdir=envs/dev init -input=false -lockfile=readonly
+          # -lock=false : le rôle du plan ne peut rien écrire, même pas le verrou.
+          terraform -chdir=envs/dev plan -no-color -input=false -lock=false > plan.txt 2>&1 || { sed -E 's/[0-9]{12}/************/g' plan.txt; exit 1; }
+      - name: Publier le plan dans la Pull Request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo '### Plan de dev'
+            echo '```text'
+            sed -E 's/[0-9]{12}/************/g' plan.txt | head -c 60000
+            echo '```'
+          } > commentaire.md
+          gh pr comment "$PR" --body-file commentaire.md --edit-last --create-if-none
