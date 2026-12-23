@@ -7,3 +7,5 @@ Un dossier par environnement dans `envs/`, les modules dans `modules/`, le bucke
 À compléter à l'étape 3.
 
 <!-- règles en place -->
+
+<!-- checks : validation, scan, plan -->
