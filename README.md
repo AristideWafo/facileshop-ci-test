@@ -5,3 +5,5 @@ Un dossier par environnement dans `envs/`, les modules dans `modules/`, le bucke
 ## Règles de protection de `main`
 
 À compléter à l'étape 3.
+
+<!-- règles en place -->
