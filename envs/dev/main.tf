@@ -47,3 +47,7 @@ module "web" {
   subnet_id     = module.network.public_subnet_id
   tags          = local.tags_communs
 }
+
+locals {
+      mal = 1
+}
