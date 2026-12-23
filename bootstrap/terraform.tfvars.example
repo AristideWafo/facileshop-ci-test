@@ -1,0 +1,2 @@
+# Copiez ce fichier en terraform.tfvars, puis remplacez la valeur.
+state_bucket_name = "facileshop-tfstate-jt41657"

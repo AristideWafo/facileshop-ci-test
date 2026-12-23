@@ -1,0 +1,7 @@
+# FacileShop : infrastructure
+
+Un dossier par environnement dans `envs/`, les modules dans `modules/`, le bucket de state dans `bootstrap/`.
+
+## Règles de protection de `main`
+
+À compléter à l'étape 3.

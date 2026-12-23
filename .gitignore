@@ -1,0 +1,16 @@
+# Dossier de travail local de Terraform (plugins téléchargés)
+.terraform/
+
+# État de Terraform : il peut contenir des valeurs sensibles
+*.tfstate
+*.tfstate.*
+
+# Valeurs : ignorées, sauf celles des environnements (aucun secret)
+*.tfvars
+*.tfvars.json
+!envs/*/terraform.tfvars
+
+# Plans enregistrés
+*.tfplan
+
+# À ne PAS ignorer : .terraform.lock.hcl doit être commité
